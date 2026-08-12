@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Login from "../pages/auth/Login.jsx";
 import Register from "../pages/auth/Register.jsx";
@@ -11,64 +11,56 @@ import StartInterview from "../pages/interview/StartInterview.jsx";
 import InterviewResult from "../pages/interview/InterviewResult.jsx";
 
 import Profile from "../pages/profile/Profile.jsx";
-import NotFound from "../pages/NotFound.jsx";
+
+import MainLayout from "../layouts/MainLayout.jsx";
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PublicRoute from "./PublicRoute.jsx";
 
+import NotFound from "../pages/NotFound.jsx";
+
 const AppRoutes = () => {
-    return (
-        <Routes>
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route element={<PublicRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
 
-            {/* Default Route */}
-            <Route
-                path="/"
-                element={<Navigate to="/dashboard" replace />}
-            />
+      {/* Protected Application */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Dashboard />} />
 
-            {/* Public Routes */}
-            <Route element={<PublicRoute />}>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-            </Route>
+          <Route
+            path="/interviews/create"
+            element={<CreateInterview />}
+          />
 
-            {/* Protected Routes */}
-            <Route element={<ProtectedRoute />}>
+          <Route
+            path="/interviews/:id"
+            element={<InterviewDetails />}
+          />
 
-                <Route path="/dashboard" element={<Dashboard />} />
+          <Route
+            path="/interviews/:id/start"
+            element={<StartInterview />}
+          />
 
-                <Route
-                    path="/interviews/create"
-                    element={<CreateInterview />}
-                />
+          <Route
+            path="/interviews/:id/result"
+            element={<InterviewResult />}
+          />
 
-                <Route
-                    path="/interviews/:id"
-                    element={<InterviewDetails />}
-                />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
+      </Route>
 
-                <Route
-                    path="/interviews/:id/start"
-                    element={<StartInterview />}
-                />
-
-                <Route
-                    path="/interviews/:id/result"
-                    element={<InterviewResult />}
-                />
-
-                <Route
-                    path="/profile"
-                    element={<Profile />}
-                />
-
-            </Route>
-
-            {/* 404 */}
-            <Route path="*" element={<NotFound />} />
-
-        </Routes>
-    );
+      {/* 404 */}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
 };
 
 export default AppRoutes;
