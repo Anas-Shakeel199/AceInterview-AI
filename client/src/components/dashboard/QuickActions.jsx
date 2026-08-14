@@ -1,8 +1,8 @@
 import {
-  Code2,
-  Monitor,
-  Server,
+  PlusCircle,
   History,
+  PlayCircle,
+  BarChart3,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -15,28 +15,28 @@ import Card, {
 
 const actions = [
   {
-    title: "Create Technical Interview",
-    description: "Practice general technical questions",
-    icon: Code2,
+    title: "Create New Interview",
+    description: "Start a new AI-powered mock interview",
+    icon: PlusCircle,
     path: "/interviews/create",
-  },
-  {
-    title: "Create Frontend Interview",
-    description: "Practice frontend development questions",
-    icon: Monitor,
-    path: "/interviews/create?type=frontend",
-  },
-  {
-    title: "Create Backend Interview",
-    description: "Practice backend development questions",
-    icon: Server,
-    path: "/interviews/create?type=backend",
   },
   {
     title: "View Interview History",
     description: "Review your previous interviews",
     icon: History,
     path: "/#history",
+  },
+  {
+    title: "Continue Interview",
+    description: "Continue your unfinished interview",
+    icon: PlayCircle,
+    path: "/interviews",
+  },
+  {
+    title: "View Results",
+    description: "Review your latest interview results",
+    icon: BarChart3,
+    path: "/interviews",
   },
 ];
 
@@ -49,7 +49,7 @@ const QuickActions = () => {
         <CardTitle>Quick Actions</CardTitle>
 
         <CardDescription>
-          Start your next interview or review your previous attempts.
+          Quickly access your interview preparation tools.
         </CardDescription>
       </CardHeader>
 
@@ -63,7 +63,7 @@ const QuickActions = () => {
                 key={action.title}
                 type="button"
                 onClick={() => navigate(action.path)}
-                className="group flex items-center gap-4 rounded-xl border border-slate-200 p-4 text-left transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/50"
+                className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/50"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-100">
                   <Icon className="h-5 w-5" />
@@ -74,7 +74,7 @@ const QuickActions = () => {
                     {action.title}
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
                     {action.description}
                   </p>
                 </div>

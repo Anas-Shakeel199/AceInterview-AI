@@ -1,7 +1,7 @@
 import {
-  Target,
-  MessageSquare,
   Code2,
+  MessageSquare,
+  ShieldCheck,
 } from "lucide-react";
 
 import Card, {
@@ -11,10 +11,10 @@ import Card, {
   CardContent,
 } from "../ui/Card";
 
-const metrics = [
+const skills = [
   {
-    label: "Technical Score",
-    value: 82,
+    label: "Technical Skills",
+    value: 92,
     icon: Code2,
   },
   {
@@ -24,49 +24,71 @@ const metrics = [
   },
   {
     label: "Confidence",
-    value: 76,
-    icon: Target,
+    value: 60,
+    icon: ShieldCheck,
   },
 ];
+
+// Progress bar color based on score
+const getProgressColor = (value) => {
+  if (value < 50) {
+    return "bg-[#737686]";
+  }
+
+  if (value < 70) {
+    return "bg-orange-500";
+  }
+
+  if (value < 85) {
+    return "bg-[#00687A]";
+  }
+
+  // Standard Tailwind Blue -> Sky Blue gradient
+  return "bg-gradient-to-r from-blue-600 to-sky-400";
+};
 
 const PerformanceOverview = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Performance Overview</CardTitle>
+        <CardTitle>Skill Analysis</CardTitle>
 
         <CardDescription>
-          Your latest interview performance across key areas.
+          Understand your performance across key interview skills.
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <div className="space-y-5">
-          {metrics.map((metric) => {
-            const Icon = metric.icon;
+        <div className="space-y-6">
+          {skills.map((skill) => {
+            const Icon = skill.icon;
 
             return (
-              <div key={metric.label}>
+              <div key={skill.label}>
                 <div className="mb-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                       <Icon className="h-4 w-4" />
                     </div>
 
                     <span className="text-sm font-medium text-slate-700">
-                      {metric.label}
+                      {skill.label}
                     </span>
                   </div>
 
                   <span className="text-sm font-semibold text-slate-900">
-                    {metric.value}%
+                    {skill.value}%
                   </span>
                 </div>
 
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-blue-600 transition-all duration-500"
-                    style={{ width: `${metric.value}%` }}
+                    className={`h-full rounded-full transition-all duration-500 ${getProgressColor(
+                      skill.value
+                    )}`}
+                    style={{
+                      width: `${skill.value}%`,
+                    }}
                   />
                 </div>
               </div>
