@@ -16,7 +16,7 @@ const getCurrentUser = async () => {
 };
 
 const logout = async () => {
-    const response = await api.post("auth/logout")
+    const response = await api.post("/auth/logout")
     return response.data
 }
 

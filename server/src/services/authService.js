@@ -7,10 +7,10 @@ import env from "../config/env.js";
 
 
 const registerUser = async (userData) => {
-    const { name, email, password } = userData
+    const { name, email, password } = userData;
 
-    // check if user already exist
-    const existingUser = await User.findOne({ email })
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
 
     if (existingUser) {
         throw new ApiError(
@@ -19,17 +19,33 @@ const registerUser = async (userData) => {
         );
     }
 
-    //create user
+    // Create user
     const user = await User.create({
         name,
         email,
         password,
     });
 
-    // fetch user without sensitive fields
+    // Generate tokens
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // Save refresh token
+    user.refreshToken = refreshToken;
+    user.lastLogin = new Date();
+
+    await user.save({
+        validateBeforeSave: false,
+    });
+
+    // Fetch user without sensitive fields
     const createdUser = await User.findById(user._id);
 
-    return createdUser;
+    return {
+        user: createdUser,
+        accessToken,
+        refreshToken,
+    };
 };
 
 

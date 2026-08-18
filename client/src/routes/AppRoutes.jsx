@@ -22,17 +22,28 @@ import NotFound from "../pages/NotFound.jsx";
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Public Routes */}
+
+      {/* =========================
+          Public Routes
+      ========================== */}
       <Route element={<PublicRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
 
-      {/* Protected Application */}
+
+      {/* =========================
+          Protected Application
+      ========================== */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
-          <Route path="/" element={<Dashboard />} />
 
+          {/* Dashboard */}
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+
+
+          {/* Interviews */}
           <Route
             path="/interviews/create"
             element={<CreateInterview />}
@@ -53,12 +64,25 @@ const AppRoutes = () => {
             element={<InterviewResult />}
           />
 
-          <Route path="/profile" element={<Profile />} />
+
+          {/* Profile */}
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
+
         </Route>
       </Route>
 
-      {/* 404 */}
-      <Route path="*" element={<NotFound />} />
+
+      {/* =========================
+          404
+      ========================== */}
+      <Route
+        path="*"
+        element={<NotFound />}
+      />
+
     </Routes>
   );
 };

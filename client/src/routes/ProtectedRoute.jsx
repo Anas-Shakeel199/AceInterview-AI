@@ -1,14 +1,14 @@
-import { Navigate, Outlet } from "react-router-dom"
-import useAuth from "../hooks/useAuth"
+import { Navigate, Outlet } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
 
-const ProtectedRoutes = () => {
+const ProtectedRoute = () => {
+  const { isAuthenticated } = useAuth();
 
-    const { isAuthenticated } = useAuth()
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
-    if (!isAuthenticated) {
-        return <Navigate to="/login" replace/> 
-    }
+  return <Outlet />;
+};
 
-    return <Outlet /> 
-}
-export default ProtectedRoutes;
+export default ProtectedRoute;

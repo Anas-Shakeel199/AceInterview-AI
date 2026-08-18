@@ -1,4 +1,5 @@
-    import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import useAuth from "../../hooks/useAuth";
 import {
   LayoutDashboard,
   PlusCircle,
@@ -30,9 +31,19 @@ const navigation = [
     icon: User,
   },
 ];
+
 const Sidebar = () => {
-  const handleLogout = () => {
-    console.log("Logout clicked");
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout Error:", error);
+    } finally {
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
@@ -63,7 +74,6 @@ const Sidebar = () => {
               }
             >
               <Icon className="h-5 w-5" />
-
               <span>{item.label}</span>
             </NavLink>
           );
@@ -78,7 +88,6 @@ const Sidebar = () => {
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
         >
           <LogOut className="h-5 w-5" />
-
           <span>Logout</span>
         </button>
       </div>

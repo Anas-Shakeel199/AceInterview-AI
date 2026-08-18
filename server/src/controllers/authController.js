@@ -8,9 +8,21 @@ import { accessTokenCookieOptions, refreshTokenCookieOptions } from "../utils/co
 
 
 const registerUser = asyncHandler(async (req, res) => {
-    const user = await authService.registerUser(req.body);
+    const { user, accessToken, refreshToken } =
+        await authService.registerUser(req.body);
 
-    return res.status(HTTP_STATUS.CREATED)
+    return res
+        .status(HTTP_STATUS.CREATED)
+        .cookie(
+            "accessToken",
+            accessToken,
+            accessTokenCookieOptions
+        )
+        .cookie(
+            "refreshToken",
+            refreshToken,
+            refreshTokenCookieOptions
+        )
         .json(
             new ApiResponse(
                 HTTP_STATUS.CREATED,
