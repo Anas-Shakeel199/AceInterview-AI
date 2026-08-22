@@ -1,6 +1,8 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+import loginImage from "../../assets/images/login.png";
+
 import Card from "../ui/Card";
 
 const HeroSection = () => {
@@ -16,13 +18,13 @@ const HeroSection = () => {
             AI Powered
           </div>
 
-          <h1 className="max-w-md text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="max-w-md text-5xl font-bold tracking-tight sm:text-6xl">
             Ready for your next interview?
           </h1>
 
           <p className="mt-3 max-w-lg text-sm leading-6 text-blue-50">
-            Create a new AI-powered mock interview and receive
-            personalized feedback to improve your interview skills.
+            Create a new AI-powered mock interview and receive personalized
+            feedback to improve your interview skills.
           </p>
 
           <button
@@ -35,20 +37,17 @@ const HeroSection = () => {
           </button>
         </div>
 
+        
         {/* Illustration */}
-        <div className="relative hidden min-h-[220px] items-center justify-center p-6 md:flex">
+        <div className="relative hidden min-h-[320px] items-center justify-center p-6 md:flex">
           <div className="absolute inset-0 bg-white/5" />
 
-          <div className="relative flex h-full w-full max-w-sm items-center justify-center rounded-2xl bg-white/10 backdrop-blur-sm">
-            <div className="text-center">
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-white/20 text-4xl shadow-lg">
-                🤖
-              </div>
-
-              <p className="mt-3 text-xs font-medium text-white/90">
-                AI Interview Coach
-              </p>
-            </div>
+          <div className="relative flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+            <img
+              src={loginImage}
+              alt="AI Interview Coach"
+              className="h-full max-h-[330px] w-full object-contain drop-shadow-xl rounded-2xl"
+            />
           </div>
         </div>
       </div>

@@ -27,7 +27,7 @@ const questionSchema = new mongoose.Schema(
   },
   {
     _id: false,
-  }
+  },
 );
 
 const interviewSchema = new mongoose.Schema(
@@ -61,14 +61,7 @@ const interviewSchema = new mongoose.Schema(
     interviewType: {
       type: String,
       required: [true, "Interview type is required"],
-      enum: [
-        "Frontend",
-        "Backend",
-        "Full Stack",
-        "HR",
-        "DSA",
-        "System Design",
-      ],
+      enum: ["Frontend", "Backend", "Full Stack", "HR", "DSA", "System Design"],
     },
 
     difficulty: {
@@ -76,7 +69,6 @@ const interviewSchema = new mongoose.Schema(
       enum: ["Easy", "Medium", "Hard"],
       default: "Medium",
     },
-
     techStack: [
       {
         type: String,
@@ -98,23 +90,16 @@ const interviewSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: [
-        "pending",
-        "generated",
-        "in_progress",
-        "completed",
-      ],
+      enum: ["pending", "generated", "in_progress", "completed"],
       default: "pending",
     },
 
     startedAt: {
-
       type: Date,
 
       default: null,
-
     },
-    
+
     completedAt: {
       type: Date,
       default: null,
@@ -140,7 +125,7 @@ const interviewSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Interview = mongoose.model("Interview", interviewSchema);

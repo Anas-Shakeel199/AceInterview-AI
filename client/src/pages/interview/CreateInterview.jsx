@@ -27,8 +27,49 @@ const CreateInterview = () => {
   // Interview Configuration
   // ---------------------------------------
   const [experienceLevel, setExperienceLevel] = useState("Fresher");
-  const [interviewType, setInterviewType] = useState("Frontend Development");
-  const [difficulty, setDifficulty] = useState("Medium - Practical");
+  const [interviewType, setInterviewType] = useState("Frontend");
+  const [difficulty, setDifficulty] = useState("Medium");
+  const interviewTypes = [
+    {
+      label: "Frontend Development",
+      value: "Frontend",
+    },
+    {
+      label: "Backend Development",
+      value: "Backend",
+    },
+    {
+      label: "Full Stack Development",
+      value: "Full Stack",
+    },
+    {
+      label: "HR Interview",
+      value: "HR",
+    },
+    {
+      label: "DSA Interview",
+      value: "DSA",
+    },
+    {
+      label: "System Design",
+      value: "System Design",
+    },
+  ];
+
+  const difficulties = [
+    {
+      label: "Easy - Conceptual",
+      value: "Easy",
+    },
+    {
+      label: "Medium - Practical",
+      value: "Medium",
+    },
+    {
+      label: "Hard - Advanced",
+      value: "Hard",
+    },
+  ];
 
   // ---------------------------------------
   // Technical Details
@@ -81,50 +122,41 @@ const CreateInterview = () => {
   // Generate Interview
   // ---------------------------------------
   const handleGenerateInterview = async () => {
-  try {
-    const interviewData = {
-      interviewTitle,
-      jobRole,
-      companyName,
-      experienceLevel,
-      interviewType,
-      difficulty,
-      skills,
-      totalQuestions,
-    };
+    try {
+      const interviewData = {
+        title: interviewTitle.trim(),
+        jobRole: jobRole.trim(),
+        company: companyName.trim(),
+        experienceLevel,
+        interviewType,
+        difficulty,
+        techStack: skills,
+        totalQuestions: Number(totalQuestions),
+      };
 
-    console.log("Creating Interview:", interviewData);
+      console.log("Creating Interview:", interviewData);
 
-    const response = await interviewService.createInterview(
-      interviewData
-    );
+      const response = await interviewService.createInterview(interviewData);
 
-    console.log("Interview Created:", response);
+      console.log("Interview Created:", response);
 
-    const interviewId =
-      response?.data?._id ||
-      response?.interview?._id ||
-      response?._id;
+      const interviewId = response?.data?._id;
 
-    if (!interviewId) {
-      throw new Error("Interview ID was not returned by server.");
+      if (!interviewId) {
+        throw new Error("Interview ID was not returned by server.");
+      }
+
+      const generatedResponse =
+        await interviewService.generateQuestions(interviewId);
+
+      console.log("AI Questions Generated:", generatedResponse);
+    } catch (error) {
+      console.error(
+        "Create Interview Error:",
+        error?.response?.data || error.message,
+      );
     }
-
-    const generatedResponse =
-      await interviewService.generateQuestions(interviewId);
-
-    console.log(
-      "AI Questions Generated:",
-      generatedResponse
-    );
-
-  } catch (error) {
-    console.error(
-      "Create Interview Error:",
-      error?.response?.data || error.message
-    );
-  }
-};
+  };
 
   return (
     <div className="min-h-full bg-slate-50">
@@ -439,23 +471,12 @@ const CreateInterview = () => {
                         }
                         className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="Frontend Development">
-                          Frontend Development
-                        </option>
-
-                        <option value="Backend Development">
-                          Backend Development
-                        </option>
-
-                        <option value="Full Stack Development">
-                          Full Stack Development
-                        </option>
-
-                        <option value="General Technical">
-                          General Technical
-                        </option>
-
-                        <option value="Behavioral">Behavioral</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Full Stack">Full Stack</option>
+                        <option value="HR">HR</option>
+                        <option value="DSA">DSA</option>
+                        <option value="System Design">System Design</option>
                       </select>
                     </div>
 
@@ -474,13 +495,9 @@ const CreateInterview = () => {
                         onChange={(event) => setDifficulty(event.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="Easy - Basic">Easy - Basic</option>
-
-                        <option value="Medium - Practical">
-                          Medium - Practical
-                        </option>
-
-                        <option value="Hard - Advanced">Hard - Advanced</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
                       </select>
                     </div>
                   </div>

@@ -24,6 +24,7 @@ const createInterviewSchema = z.object({
         "Senior",
     ]),
 
+    // IMPORTANT: frontend ke values
     interviewType: z.enum([
         "Frontend",
         "Backend",
@@ -33,9 +34,12 @@ const createInterviewSchema = z.object({
         "System Design",
     ]),
 
-    difficulty: z
-        .enum(["Easy", "Medium", "Hard"])
-        .optional(),
+    // IMPORTANT: frontend ke values
+    difficulty: z.enum([
+        "Easy",
+        "Medium",
+        "Hard",
+    ]),
 
     techStack: z
         .array(z.string().trim())
@@ -49,11 +53,21 @@ const createInterviewSchema = z.object({
 });
 
 const updateInterviewSchema = z.object({
-    title: z.string().trim().min(3).max(120),
+    title: z
+        .string()
+        .trim()
+        .min(3)
+        .max(120),
 
-    jobRole: z.string().trim().min(2),
+    jobRole: z
+        .string()
+        .trim()
+        .min(2),
 
-    company: z.string().trim().optional(),
+    company: z
+        .string()
+        .trim()
+        .optional(),
 
     experienceLevel: z.enum([
         "Fresher",
@@ -71,9 +85,11 @@ const updateInterviewSchema = z.object({
         "System Design",
     ]),
 
-    difficulty: z
-        .enum(["Easy", "Medium", "Hard"])
-        .optional(),
+    difficulty: z.enum([
+        "Easy",
+        "Medium",
+        "Hard",
+    ]),
 
     techStack: z
         .array(z.string().trim())
@@ -86,4 +102,7 @@ const updateInterviewSchema = z.object({
         .optional(),
 });
 
-export { createInterviewSchema, updateInterviewSchema };
+export {
+    createInterviewSchema,
+    updateInterviewSchema,
+};

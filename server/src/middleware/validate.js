@@ -11,6 +11,13 @@ const validate = (schema) => {
         message: issue.message,
       }));
 
+      console.log("=================================");
+      console.log("VALIDATION ERROR");
+      console.log("=================================");
+      console.log("Request Body:", req.body);
+      console.log("Errors:", errors);
+      console.log("=================================");
+
       return next(
         new ApiError(
           HTTP_STATUS.BAD_REQUEST,

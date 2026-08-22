@@ -12,67 +12,90 @@ const generateQuestionsWithAI = async (interview) => {
         const prompt = `
 You are an expert technical interviewer.
 
-Generate ${interview.totalQuestions} interview questions.
+Generate exactly ${interview.totalQuestions} interview questions.
 
 Interview Details:
 
 Job Role: ${interview.jobRole}
-
 Experience Level: ${interview.experienceLevel}
-
 Interview Type: ${interview.interviewType}
-
 Difficulty: ${interview.difficulty}
 
 Tech Stack:
 ${interview.techStack.join(", ")}
 
-Return ONLY a valid JSON array.
+Return a JSON object in exactly this format:
 
-Format:
-
-[
-  {
-    "question": "Question text here"
-  }
-]
+{
+  "questions": [
+    {
+      "question": "Question text here"
+    }
+  ]
+}
 
 Rules:
-- Return ONLY JSON.
-- Do NOT use markdown.
-- Do NOT use code blocks.
-- Do NOT add explanations.
-- Every object must contain only the "question" field.
+- Generate exactly ${interview.totalQuestions} questions.
+- Questions must be relevant to the job role.
+- Questions must match the experience level.
+- Questions must match the difficulty.
+- Questions must be related to the provided tech stack.
+- Return ONLY valid JSON.
+- Do not use markdown.
+- Do not use code blocks.
+- Do not add explanations.
+- Every question object must contain only the "question" field.
 `;
 
         const completion = await groq.chat.completions.create({
             model: env.GROQ_MODEL,
+
             messages: [
                 {
                     role: "user",
                     content: prompt,
                 },
             ],
+
             temperature: 0.7,
+
+            response_format: {
+                type: "json_object",
+            },
         });
 
         const text = completion.choices[0].message.content;
 
-        const cleanText = text
-            .replace(/```json/g, "")
-            .replace(/```/g, "")
-            .trim();
+        const result = JSON.parse(text);
 
-        const questions = JSON.parse(cleanText);
-
-        if (!Array.isArray(questions)) {
-            throw new Error("Invalid AI response format");
+        if (
+            !result ||
+            !Array.isArray(result.questions)
+        ) {
+            throw new Error(
+                "Invalid AI response format"
+            );
         }
 
-        return questions;
+        if (
+            result.questions.length !==
+            interview.totalQuestions
+        ) {
+            throw new Error(
+                "AI returned incorrect number of questions"
+            );
+        }
+
+        return result.questions;
 
     } catch (error) {
-        console.error("AI Generation Error:", error);
+
+        console.error("=================================");
+        console.error("AI GENERATION ERROR");
+        console.error("=================================");
+        console.error("Message:", error.message);
+        console.error("Status:", error.status);
+        console.error("=================================");
 
         throw new ApiError(
             HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -81,8 +104,11 @@ Rules:
     }
 };
 
-const evaluateInterview = async (interview) => {
+// ======================================================
+// Evaluate Interview
+// ======================================================
 
+const evaluateInterview = async (interview) => {
     const prompt = `
 You are an expert technical interviewer.
 
@@ -104,16 +130,16 @@ ${interview.techStack.join(", ")}
 Questions and Answers:
 
 ${interview.questions
-            .map(
-                (item, index) => `
+    .map(
+        (item, index) => `
 Question ${index + 1}:
 ${item.question}
 
 Answer:
 ${item.answer}
 `
-            )
-            .join("\n")}
+    )
+    .join("\n")}
 
 Return ONLY valid JSON.
 
@@ -142,7 +168,6 @@ Rules:
 `;
 
     try {
-
         const completion = await groq.chat.completions.create({
             model: env.GROQ_MODEL,
 
@@ -161,22 +186,38 @@ Rules:
         });
 
         const text =
-            completion.choices[0].message.content;
+            completion?.choices?.[0]?.message?.content;
 
-        return JSON.parse(text);
+        if (!text) {
+            throw new Error("Empty AI evaluation response");
+        }
+
+        const evaluation = JSON.parse(text);
+
+        return evaluation;
 
     } catch (error) {
+         console.error("=================================");
+    console.error("AI GENERATION ERROR");
+    console.error("=================================");
 
-        console.error(
-            "AI Evaluation Error:",
-            error
-        );
+    console.error("Name:", error?.name);
+    console.error("Message:", error?.message);
+    console.error("Status:", error?.status);
+    console.error("Code:", error?.code);
+    console.error("Cause:", error?.cause);
+    console.error("Error:", error);
 
-        throw new ApiError(
-            HTTP_STATUS.INTERNAL_SERVER_ERROR,
-            "Failed to evaluate interview"
-        );
+    console.error("=================================");
+
+    throw new ApiError(
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        "Failed to generate interview questions"
+    );
     }
 };
 
-export { generateQuestionsWithAI, evaluateInterview };
+export {
+    generateQuestionsWithAI,
+    evaluateInterview,
+};

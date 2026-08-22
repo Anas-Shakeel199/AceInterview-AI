@@ -32,7 +32,7 @@ const skills = [
 // Progress bar color based on score
 const getProgressColor = (value) => {
   if (value < 50) {
-    return "bg-[#737686]";
+    return "bg-slate-400";
   }
 
   if (value < 70) {
@@ -40,11 +40,10 @@ const getProgressColor = (value) => {
   }
 
   if (value < 85) {
-    return "bg-[#00687A]";
+    return "bg-cyan-500";
   }
 
-  // Standard Tailwind Blue -> Sky Blue gradient
-  return "bg-gradient-to-r from-blue-600 to-sky-400";
+  return "bg-gradient-to-r from-blue-600 to-cyan-400";
 };
 
 const PerformanceOverview = () => {

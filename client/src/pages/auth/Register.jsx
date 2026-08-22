@@ -75,74 +75,73 @@ const Register = () => {
           : 100;
 
   // Register
-const handleSubmit = async (event) => {
-  event.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-  setError("");
+    setError("");
 
-  if (!formData.fullName.trim()) {
-    setError("Please enter your full name.");
-    return;
-  }
+    if (!formData.fullName.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
 
-  if (!formData.email.trim()) {
-    setError("Please enter your email address.");
-    return;
-  }
+    if (!formData.email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
 
-  if (formData.password.length < 8) {
-    setError("Password must be at least 8 characters long.");
-    return;
-  }
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
 
-  if (!/\d/.test(formData.password)) {
-    setError("Password must contain at least one number.");
-    return;
-  }
+    if (!/\d/.test(formData.password)) {
+      setError("Password must contain at least one number.");
+      return;
+    }
 
-  if (!/[^A-Za-z0-9]/.test(formData.password)) {
-    setError("Password must contain at least one special character.");
-    return;
-  }
+    if (!/[^A-Za-z0-9]/.test(formData.password)) {
+      setError("Password must contain at least one special character.");
+      return;
+    }
 
-  if (formData.password !== formData.confirmPassword) {
-    setError("Passwords do not match.");
-    return;
-  }
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    const data = {
-      name: formData.fullName.trim(),
-      email: formData.email.trim(),
-      password: formData.password,
-    };
+      const data = {
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      };
 
-    console.log("Register Request:", data);
+      console.log("Register Request:", data);
 
-    // AuthProvider ka register function
-    const response = await register(data);
+      // AuthProvider ka register function
+      const response = await register(data);
 
-    console.log("Register Response:", response);
+      console.log("Register Response:", response);
 
-    // Registration + authentication successful
-    navigate("/dashboard", { replace: true });
+      // Registration + authentication successful
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      console.error("Register Error:", error);
 
-  } catch (error) {
-    console.error("Register Error:", error);
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Registration failed. Please try again.";
 
-    const message =
-      error?.response?.data?.message ||
-      error?.response?.data?.error ||
-      error?.message ||
-      "Registration failed. Please try again.";
-
-    setError(message);
-  } finally {
-    setLoading(false);
-  }
-};
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -189,17 +188,11 @@ const handleSubmit = async (event) => {
                 <section className="hidden lg:block">
                   <div className="max-w-xl">
                     <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-950 xl:text-6xl">
-                      <span className="block">Start Your</span>
+                      <span className="block">Start Your Interview</span>
 
-                      <span className="block bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-400 bg-clip-text text-transparent">
-                        Interview
+                      <span className="whitespace-nowrap bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-400 bg-clip-text text-transparent">
+                        Preparation Journey
                       </span>
-
-                      <span className="block bg-gradient-to-r from-blue-600 to-cyan-400 bg-clip-text text-transparent">
-                        Preparation
-                      </span>
-
-                      <span className="block">Journey</span>
                     </h1>
 
                     <p className="mt-6 max-w-lg text-base leading-7 text-slate-600">
@@ -497,7 +490,7 @@ const handleSubmit = async (event) => {
                         Already have an account?{" "}
                         <Link
                           to="/login"
-                          className="font-semibold text-blue-600 transition hover:text-blue-700"
+                          className="font-semibold text-blue-600 transition duration-150 ease-in-out hover:text-blue-700 active:text-blue-800 active:scale-[0.98] inline-block"
                         >
                           Log in
                         </Link>

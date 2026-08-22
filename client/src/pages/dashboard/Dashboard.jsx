@@ -12,16 +12,16 @@ const Dashboard = () => {
   return (
     <PageContainer>
       {/* Welcome */}
-      <section>
-        <h2 className="text-2xl font-semibold text-slate-900">Welcome back</h2>
+      <section className="mt-10">
+        <h2 className="text-5xl font-semibold text-slate-900">Welcome back,</h2>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Track your interview preparation and performance.
+        <p className="mt-1 text-lg text-slate-500">
+          Continue your interview preparation and improve your technical skills with AI feedback.
         </p>
       </section>
 
       {/* Hero */}
-      <section className="mt-6">
+      <section className="mt-15">
         <HeroSection />
       </section>
 

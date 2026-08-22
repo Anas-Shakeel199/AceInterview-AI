@@ -24,19 +24,19 @@ const actions = [
     title: "View Interview History",
     description: "Review your previous interviews",
     icon: History,
-    path: "/#history",
+    path: "/",
   },
   {
     title: "Continue Interview",
     description: "Continue your unfinished interview",
     icon: PlayCircle,
-    path: "/interviews",
+    path: "/",
   },
   {
     title: "View Results",
     description: "Review your latest interview results",
     icon: BarChart3,
-    path: "/interviews",
+    path: "/",
   },
 ];
 
