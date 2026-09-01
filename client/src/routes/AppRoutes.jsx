@@ -9,6 +9,7 @@ import CreateInterview from "../pages/interview/CreateInterview.jsx";
 import InterviewDetails from "../pages/interview/InterviewDetails.jsx";
 import StartInterview from "../pages/interview/StartInterview.jsx";
 import InterviewResult from "../pages/interview/InterviewResult.jsx";
+import InterviewHistory from "../pages/interview/InterviewHistory.jsx";
 
 import Profile from "../pages/profile/Profile.jsx";
 
@@ -22,7 +23,6 @@ import NotFound from "../pages/NotFound.jsx";
 const AppRoutes = () => {
   return (
     <Routes>
-
       {/* =========================
           Public Routes
       ========================== */}
@@ -31,49 +31,58 @@ const AppRoutes = () => {
         <Route path="/register" element={<Register />} />
       </Route>
 
-
       {/* =========================
           Protected Application
       ========================== */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
-
           {/* Dashboard */}
           <Route path="/" element={<Dashboard />} />
           <Route path="/dashboard" element={<Dashboard />} />
 
+          {/* =========================
+              Interviews
+          ========================== */}
 
-          {/* Interviews */}
+          {/* Create */}
           <Route
             path="/interviews/create"
             element={<CreateInterview />}
           />
 
+          {/* History */}
+          <Route
+            path="/interviews/history"
+            element={<InterviewHistory />}
+          />
+
+          {/* Details */}
           <Route
             path="/interviews/:id"
             element={<InterviewDetails />}
           />
 
+          {/* Start Interview */}
           <Route
             path="/interviews/:id/start"
             element={<StartInterview />}
           />
 
+          {/* Interview Result */}
           <Route
             path="/interviews/:id/result"
             element={<InterviewResult />}
           />
 
-
-          {/* Profile */}
+          {/* =========================
+              Profile
+          ========================== */}
           <Route
             path="/profile"
             element={<Profile />}
           />
-
         </Route>
       </Route>
-
 
       {/* =========================
           404
@@ -82,7 +91,6 @@ const AppRoutes = () => {
         path="*"
         element={<NotFound />}
       />
-
     </Routes>
   );
 };

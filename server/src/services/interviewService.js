@@ -223,47 +223,74 @@ const submitInterview = async (interviewId, userId, answers) => {
 }
 
 const evaluateInterview = async (interviewId, userId) => {
+  const interview = await Interview.findOne({
+    _id: interviewId,
+    createdBy: userId,
+  });
 
-    const interview = await Interview.findOne({
-        _id: interviewId,
-        createdBy: userId,
-    });
+  if (!interview) {
+    throw new ApiError(
+      HTTP_STATUS.NOT_FOUND,
+      "Interview not found"
+    );
+  }
 
-    if (!interview) {
-        throw new ApiError(
-            HTTP_STATUS.NOT_FOUND,
-            "Interview not found"
-        );
-    }
+  if (interview.status !== "completed") {
+    throw new ApiError(
+      HTTP_STATUS.BAD_REQUEST,
+      "Complete the interview first"
+    );
+  }
 
-    if (interview.status !== "completed") {
-        throw new ApiError(
-            HTTP_STATUS.BAD_REQUEST,
-            "Complete the interview first"
-        );
-    }
+  // AI Evaluation
+  const evaluation =
+    await evaluateInterviewWithAI(interview);
 
-    const evaluation = await evaluateInterviewWithAI(interview);
+  // Validate AI response
+  if (
+    !evaluation ||
+    !Array.isArray(evaluation.questions) ||
+    evaluation.questions.length !==
+      interview.questions.length
+  ) {
+    throw new ApiError(
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      "Invalid AI evaluation response"
+    );
+  }
 
-    interview.questions.forEach((question, index) => {
+  // Save question-wise evaluation
+  interview.questions.forEach((question, index) => {
+    const evaluatedQuestion =
+      evaluation.questions[index];
 
-        question.feedback =
-            evaluation.questions[index].feedback;
+    question.feedback =
+      evaluatedQuestion?.feedback || "";
 
-        question.score =
-            evaluation.questions[index].score;
+    question.score = Math.min(
+      100,
+      Math.max(
+        0,
+        Number(evaluatedQuestion?.score || 0)
+      )
+    );
+  });
 
-    });
+  // Save overall evaluation
+  interview.overallScore = Math.min(
+    100,
+    Math.max(
+      0,
+      Number(evaluation.overallScore || 0)
+    )
+  );
 
-    interview.overallScore =
-        evaluation.overallScore;
+  interview.overallFeedback =
+    evaluation.overallFeedback || "";
 
-    interview.overallFeedback =
-        evaluation.overallFeedback;
+  await interview.save();
 
-    await interview.save();
-
-    return interview;
+  return interview;
 };
 
 

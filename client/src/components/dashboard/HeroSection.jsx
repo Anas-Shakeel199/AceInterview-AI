@@ -9,8 +9,8 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <Card className="overflow-hidden border-0 bg-gradient-to-r from-blue-600 to-cyan-500 p-0 shadow-sm">
-      <div className="grid min-h-[220px] md:grid-cols-2">
+    <Card className="overflow-hidden border-0 bg-linear-to-r from-blue-600 to-cyan-500 p-0 shadow-sm">
+      <div className="grid min-h-55 md:grid-cols-2">
         {/* Content */}
         <div className="flex flex-col justify-center p-6 text-white sm:p-8">
           <div className="mb-4 flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-sm">
@@ -39,14 +39,14 @@ const HeroSection = () => {
 
         
         {/* Illustration */}
-        <div className="relative hidden min-h-[320px] items-center justify-center p-6 md:flex">
+        <div className="relative hidden min-h-80 items-center justify-center p-6 md:flex">
           <div className="absolute inset-0 bg-white/5" />
 
           <div className="relative flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
             <img
               src={loginImage}
               alt="AI Interview Coach"
-              className="h-full max-h-[330px] w-full object-contain drop-shadow-xl rounded-2xl"
+              className="h-full max-h-82.5 w-full object-contain drop-shadow-xl rounded-2xl"
             />
           </div>
         </div>

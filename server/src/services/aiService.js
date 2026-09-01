@@ -112,16 +112,13 @@ const evaluateInterview = async (interview) => {
     const prompt = `
 You are an expert technical interviewer.
 
-Evaluate the candidate's interview answers.
+Evaluate the candidate's interview answers fairly and professionally.
 
 Interview Details:
 
 Job Role: ${interview.jobRole}
-
 Experience Level: ${interview.experienceLevel}
-
 Interview Type: ${interview.interviewType}
-
 Difficulty: ${interview.difficulty}
 
 Tech Stack:
@@ -135,24 +132,20 @@ ${interview.questions
 Question ${index + 1}:
 ${item.question}
 
-Answer:
-${item.answer}
+Candidate Answer:
+${item.answer || "No answer provided"}
 `
     )
     .join("\n")}
 
-Return ONLY valid JSON.
-
-Format:
+Return ONLY valid JSON in exactly this format:
 
 {
   "overallScore": 85,
-  "overallFeedback": "Overall interview feedback",
-
+  "overallFeedback": "Overall feedback about the candidate's performance.",
   "questions": [
     {
-      "question": "Question text",
-      "feedback": "Feedback for this answer",
+      "feedback": "Detailed feedback for this answer.",
       "score": 90
     }
   ]
@@ -160,11 +153,16 @@ Format:
 
 Rules:
 
-- Return ONLY JSON.
+- Return exactly ${interview.questions.length} question evaluations.
+- The order of evaluations MUST match the order of the questions.
+- Do not include question text.
+- Every score must be a number between 0 and 100.
+- Score based on technical correctness, clarity, completeness, and relevance.
+- Give constructive and useful feedback.
+- Return ONLY valid JSON.
 - Do not use markdown.
 - Do not use code blocks.
-- Do not add explanations.
-- Score must be between 0 and 100.
+- Do not add explanations outside JSON.
 `;
 
     try {
@@ -194,26 +192,91 @@ Rules:
 
         const evaluation = JSON.parse(text);
 
-        return evaluation;
+        // ==========================================
+        // Validate AI Response
+        // ==========================================
+
+        if (
+            !evaluation ||
+            typeof evaluation !== "object"
+        ) {
+            throw new Error(
+                "Invalid AI evaluation format"
+            );
+        }
+
+        if (
+            !Array.isArray(evaluation.questions)
+        ) {
+            throw new Error(
+                "AI evaluation questions are missing"
+            );
+        }
+
+        if (
+            evaluation.questions.length !==
+            interview.questions.length
+        ) {
+            throw new Error(
+                "AI returned incorrect number of evaluations"
+            );
+        }
+
+        // ==========================================
+        // Normalize Question Evaluations
+        // ==========================================
+
+        const questions =
+            evaluation.questions.map((item) => ({
+                feedback:
+                    typeof item.feedback === "string"
+                        ? item.feedback
+                        : "",
+
+                score: Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        Number(item.score) || 0
+                    )
+                ),
+            }));
+
+        // ==========================================
+        // Return Clean Data
+        // ==========================================
+
+        return {
+            overallScore: Math.min(
+                100,
+                Math.max(
+                    0,
+                    Number(evaluation.overallScore) || 0
+                )
+            ),
+
+            overallFeedback:
+                typeof evaluation.overallFeedback === "string"
+                    ? evaluation.overallFeedback
+                    : "",
+
+            questions,
+        };
 
     } catch (error) {
-         console.error("=================================");
-    console.error("AI GENERATION ERROR");
-    console.error("=================================");
+        console.error("=================================");
+        console.error("AI EVALUATION ERROR");
+        console.error("=================================");
+        console.error("Message:", error?.message);
+        console.error("Name:", error?.name);
+        console.error("Status:", error?.status);
+        console.error("Full Error:", error);
+        console.error("=================================");
 
-    console.error("Name:", error?.name);
-    console.error("Message:", error?.message);
-    console.error("Status:", error?.status);
-    console.error("Code:", error?.code);
-    console.error("Cause:", error?.cause);
-    console.error("Error:", error);
-
-    console.error("=================================");
-
-    throw new ApiError(
-        HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        "Failed to generate interview questions"
-    );
+        throw new ApiError(
+            HTTP_STATUS.INTERNAL_SERVER_ERROR,
+            "Failed to evaluate interview"
+        );
     }
 };
 

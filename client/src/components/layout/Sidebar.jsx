@@ -1,12 +1,15 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
+
 import {
   LayoutDashboard,
   PlusCircle,
   History,
   User,
   LogOut,
+  Rocket,
 } from "lucide-react";
+
 import { cn } from "@/utils/cn";
 
 const navigation = [
@@ -22,7 +25,7 @@ const navigation = [
   },
   {
     label: "Interview History",
-    path: "/#history",
+    path: "/interviews/history",
     icon: History,
   },
   {
@@ -47,12 +50,14 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-slate-200 bg-white">
+    <aside className="flex h-screen w-80 flex-col border-r border-slate-200 bg-white">
       {/* Logo */}
-      <div className="flex h-16 items-center border-b border-slate-200 px-6">
-        <h1 className="text-xl font-bold text-slate-900">
+      <div className="flex h-16 items-center border-b border-slate-200 px-6 gap-1">
+        <Rocket className="h-7 w-7 text-[#1450EF] transition-transform duration-200 group-hover:-rotate-12" />
+
+        <span className="text-2xl font-semibold tracking-tight text-black">
           InterviewAI
-        </h1>
+        </span>
       </div>
 
       {/* Navigation */}
@@ -66,14 +71,15 @@ const Sidebar = () => {
               to={item.path}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[18px] font-medium transition-colors",
                   isActive
                     ? "bg-blue-50 text-blue-600"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
                 )
               }
             >
               <Icon className="h-5 w-5" />
+
               <span>{item.label}</span>
             </NavLink>
           );
@@ -88,6 +94,7 @@ const Sidebar = () => {
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
         >
           <LogOut className="h-5 w-5" />
+
           <span>Logout</span>
         </button>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import interviewService from "../../services/interviewService.js";
+import { useNavigate } from "react-router-dom";
 import {
   Info,
   Settings2,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 
 const CreateInterview = () => {
+  const navigate = useNavigate();
   // ---------------------------------------
   // Basic Information
   // ---------------------------------------
@@ -29,47 +31,7 @@ const CreateInterview = () => {
   const [experienceLevel, setExperienceLevel] = useState("Fresher");
   const [interviewType, setInterviewType] = useState("Frontend");
   const [difficulty, setDifficulty] = useState("Medium");
-  const interviewTypes = [
-    {
-      label: "Frontend Development",
-      value: "Frontend",
-    },
-    {
-      label: "Backend Development",
-      value: "Backend",
-    },
-    {
-      label: "Full Stack Development",
-      value: "Full Stack",
-    },
-    {
-      label: "HR Interview",
-      value: "HR",
-    },
-    {
-      label: "DSA Interview",
-      value: "DSA",
-    },
-    {
-      label: "System Design",
-      value: "System Design",
-    },
-  ];
 
-  const difficulties = [
-    {
-      label: "Easy - Conceptual",
-      value: "Easy",
-    },
-    {
-      label: "Medium - Practical",
-      value: "Medium",
-    },
-    {
-      label: "Hard - Advanced",
-      value: "Hard",
-    },
-  ];
 
   // ---------------------------------------
   // Technical Details
@@ -79,6 +41,9 @@ const CreateInterview = () => {
   const [skillInput, setSkillInput] = useState("");
 
   const [totalQuestions, setTotalQuestions] = useState(10);
+ 
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // ---------------------------------------
   // Add Skill
@@ -121,42 +86,62 @@ const CreateInterview = () => {
   // ---------------------------------------
   // Generate Interview
   // ---------------------------------------
-  const handleGenerateInterview = async () => {
-    try {
-      const interviewData = {
-        title: interviewTitle.trim(),
-        jobRole: jobRole.trim(),
-        company: companyName.trim(),
-        experienceLevel,
-        interviewType,
-        difficulty,
-        techStack: skills,
-        totalQuestions: Number(totalQuestions),
-      };
+const handleGenerateInterview = async () => {
+  try {
+    setLoading(true);
+    setError("");
 
-      console.log("Creating Interview:", interviewData);
+    const interviewData = {
+      title: interviewTitle.trim(),
+      jobRole: jobRole.trim(),
+      company: companyName.trim(),
+      experienceLevel,
+      interviewType,
+      difficulty,
+      techStack: skills,
+      totalQuestions: Number(totalQuestions),
+    };
 
-      const response = await interviewService.createInterview(interviewData);
+    console.log("Creating Interview:", interviewData);
 
-      console.log("Interview Created:", response);
+    // Step 1: Create interview
+    const response =
+      await interviewService.createInterview(interviewData);
 
-      const interviewId = response?.data?._id;
+    console.log("Interview Created:", response);
 
-      if (!interviewId) {
-        throw new Error("Interview ID was not returned by server.");
-      }
+    const interviewId = response?.data?._id;
 
-      const generatedResponse =
-        await interviewService.generateQuestions(interviewId);
-
-      console.log("AI Questions Generated:", generatedResponse);
-    } catch (error) {
-      console.error(
-        "Create Interview Error:",
-        error?.response?.data || error.message,
-      );
+    if (!interviewId) {
+      throw new Error("Interview ID was not returned by server.");
     }
-  };
+
+    // Step 2: Generate questions
+    const generatedResponse =
+      await interviewService.generateQuestions(interviewId);
+
+    console.log(
+      "AI Questions Generated:",
+      generatedResponse
+    );
+
+    // Step 3: Go to Interview Details
+    navigate(`/interviews/${interviewId}`);
+
+  } catch (error) {
+    console.error(
+      "Create Interview Error:",
+      error?.response?.data || error.message
+    );
+
+    setError(
+      error?.response?.data?.message ||
+        "Failed to create interview"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-full bg-slate-50">
@@ -731,10 +716,11 @@ const CreateInterview = () => {
               <button
                 type="button"
                 onClick={handleGenerateInterview}
+                disabled={loading}
                 className="group relative overflow-hidden mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-in-out hover:bg-blue-700 before:absolute before:inset-x-0 before:bottom-0 before:h-0 before:bg-gradient-to-t before:from-sky-300/50 before:to-transparent before:transition-all before:duration-500 before:ease-out hover:before:h-full active:scale-[0.99]"
               >
                 <Sparkles className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125 group-hover:animate-bounce" />
-                <span className="relative z-10">Generate Interview</span>
+                <span className="relative z-10"> {loading ? "Generating..." : "Generate Interview"}</span>
               </button>
 
               {/* Cancel */}
