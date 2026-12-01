@@ -27,6 +27,10 @@ const env = {
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 
  GROQ_MODEL: process.env.GROQ_MODEL,
+
+ RESEND_API_KEY: process.env.RESEND_API_KEY,
+
+ CLIENT_URL: process.env.CLIENT_URL,
 };
 
 export default env;

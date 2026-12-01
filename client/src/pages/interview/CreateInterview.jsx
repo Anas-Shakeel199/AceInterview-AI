@@ -102,13 +102,11 @@ const handleGenerateInterview = async () => {
       totalQuestions: Number(totalQuestions),
     };
 
-    console.log("Creating Interview:", interviewData);
 
     // Step 1: Create interview
     const response =
       await interviewService.createInterview(interviewData);
 
-    console.log("Interview Created:", response);
 
     const interviewId = response?.data?._id;
 
@@ -120,10 +118,6 @@ const handleGenerateInterview = async () => {
     const generatedResponse =
       await interviewService.generateQuestions(interviewId);
 
-    console.log(
-      "AI Questions Generated:",
-      generatedResponse
-    );
 
     // Step 3: Go to Interview Details
     navigate(`/interviews/${interviewId}`);

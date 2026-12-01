@@ -1,14 +1,30 @@
-import React from "react";
-import { CalendarDays, Mail, ShieldCheck, UserRound } from "lucide-react";
+
+import { useState } from "react";
+
+import {
+  CalendarDays,
+  Mail,
+  ShieldCheck,
+  UserRound,
+  Pencil,
+  X,
+} from "lucide-react";
+
 import useAuth from "../../hooks/useAuth";
 
 function Profile() {
-  const { user, loading } = useAuth();
+  const { user, loading, updateProfile } = useAuth();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   if (loading) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-sm text-gray-500">Loading profile...</div>
+        <p className="text-gray-500">Loading profile...</p>
       </div>
     );
   }
@@ -16,12 +32,67 @@ function Profile() {
   if (!user) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-sm text-gray-500">
-          Unable to load profile information.
-        </p>
+        <p className="text-gray-500">User profile not found.</p>
       </div>
     );
   }
+
+  const handleEdit = () => {
+    setName(user.name || "");
+    setError("");
+    setSuccess("");
+    setIsEditing(true);
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+    setName(user.name || "");
+    setError("");
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      setError("Name is required.");
+      return;
+    }
+
+    if (trimmedName.length < 3) {
+      setError("Name must be at least 3 characters.");
+      return;
+    }
+
+    if (trimmedName.length > 50) {
+      setError("Name cannot exceed 50 characters.");
+      return;
+    }
+
+    if (trimmedName === user.name) {
+      setIsEditing(false);
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      await updateProfile({ name: trimmedName });
+
+      setIsEditing(false);
+      setSuccess("Profile updated successfully.");
+    } catch (error) {
+      setError(
+        error?.response?.data?.message ||
+          "Failed to update profile. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const initials = user.name
     ?.split(" ")
@@ -31,7 +102,7 @@ function Profile() {
     .toUpperCase();
 
   const formatDate = (date) => {
-    if (!date) return "N/A";
+    if (!date) return "Not available";
 
     return new Date(date).toLocaleDateString("en-US", {
       year: "numeric",
@@ -42,170 +113,257 @@ function Profile() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Profile
-        </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
-          Manage and view your account information.
-        </p>
-      </div>
+      {/* Profile Header */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col items-center gap-5 sm:flex-row">
 
-      {/* Profile Header Card */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-        <div className="h-32 bg-gradient-to-r from-indigo-600 to-violet-600" />
+          {/* Profile Image */}
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-3xl font-bold text-indigo-600">
+            {user.profileImage ? (
+              <img
+                src={user.profileImage}
+                alt="Profile"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </div>
 
-        <div className="px-6 pb-6">
-          <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-4">
-              {/* Avatar */}
-              <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-indigo-100 text-2xl font-bold text-indigo-700 shadow-md">
-                {user.profileImage ? (
-                  <img
-                    src={user.profileImage}
-                    alt={user.name}
-                    className="h-full w-full rounded-full object-cover"
-                  />
-                ) : (
-                  initials
-                )}
-              </div>
+          {/* User Details */}
+          <div className="flex-1 text-center sm:text-left">
+            <h1 className="text-2xl font-bold text-gray-900">
+              {user.name}
+            </h1>
 
-              {/* Name */}
-              <div className="pb-1">
-                <h2 className="text-xl font-semibold text-gray-900">
-                  {user.name}
-                </h2>
+            <p className="mt-1 text-gray-500">
+              {user.email}
+            </p>
 
-                <p className="mt-1 text-sm text-gray-500">
-                  {user.email}
-                </p>
-              </div>
-            </div>
+            <span className="mt-3 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium capitalize text-indigo-600">
+              {user.role}
+            </span>
+          </div>
 
-            {/* Edit Button */}
+          {/* Edit / Cancel Button */}
+          {!isEditing ? (
             <button
               type="button"
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              onClick={handleEdit}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
             >
+              <Pencil size={16} />
               Edit Profile
             </button>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <X size={16} />
+              Cancel
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Success Message */}
+      {success && (
+        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+          {success}
+        </div>
+      )}
+
+      {/* Edit Profile Form */}
+      {isEditing && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Edit Profile
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Update your personal information.
+            </p>
+          </div>
+
+          <form onSubmit={handleSave} className="space-y-5">
+
+            {/* Name Field */}
+            <div>
+              <label
+                htmlFor="name"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
+                Full Name
+              </label>
+
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError("");
+                }}
+                placeholder="Enter your name"
+                disabled={saving}
+                maxLength={50}
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-gray-100"
+              />
+            </div>
+
+            {/* Email Field */}
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
+                Email Address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                value={user.email || ""}
+                disabled
+                className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-500"
+              />
+
+              <p className="mt-2 text-xs text-gray-500">
+                Email address cannot be changed from this form.
+              </p>
+            </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                {error}
+              </div>
+            )}
+
+            {/* Form Actions */}
+            <div className="flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={saving}
+                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Account Information */}
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Account Information
-          </h2>
+        <h2 className="mb-6 text-lg font-semibold text-gray-900">
+          Account Information
+        </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Your basic account details and account status.
-          </p>
-        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {/* Full Name */}
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-            <div className="mb-2 flex items-center gap-2 text-gray-500">
-              <UserRound size={18} />
-              <span className="text-sm">Full Name</span>
+          {/* Name */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
+              <UserRound size={20} />
             </div>
 
-            <p className="font-medium text-gray-900">
-              {user.name}
-            </p>
+            <div>
+              <p className="text-sm text-gray-500">Full Name</p>
+              <p className="mt-1 font-medium text-gray-900">
+                {user.name}
+              </p>
+            </div>
           </div>
 
           {/* Email */}
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-            <div className="mb-2 flex items-center gap-2 text-gray-500">
-              <Mail size={18} />
-              <span className="text-sm">Email Address</span>
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
+              <Mail size={20} />
             </div>
 
-            <p className="font-medium text-gray-900 break-all">
-              {user.email}
-            </p>
+            <div>
+              <p className="text-sm text-gray-500">Email Address</p>
+              <p className="mt-1 break-all font-medium text-gray-900">
+                {user.email}
+              </p>
+            </div>
           </div>
 
           {/* Role */}
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-            <div className="mb-2 flex items-center gap-2 text-gray-500">
-              <ShieldCheck size={18} />
-              <span className="text-sm">Account Role</span>
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
+              <ShieldCheck size={20} />
             </div>
 
-            <p className="font-medium capitalize text-gray-900">
-              {user.role}
-            </p>
+            <div>
+              <p className="text-sm text-gray-500">Account Role</p>
+              <p className="mt-1 font-medium capitalize text-gray-900">
+                {user.role}
+              </p>
+            </div>
           </div>
 
-          {/* Verification */}
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-            <div className="mb-2 flex items-center gap-2 text-gray-500">
-              <ShieldCheck size={18} />
-              <span className="text-sm">Email Verification</span>
+          {/* Email Verification */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
+              <ShieldCheck size={20} />
             </div>
 
-            <span
-              className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-                user.isEmailVerified
-                  ? "bg-green-100 text-green-700"
-                  : "bg-yellow-100 text-yellow-700"
-              }`}
-            >
-              {user.isEmailVerified ? "Verified" : "Not Verified"}
-            </span>
+            <div>
+              <p className="text-sm text-gray-500">Email Verification</p>
+              <p className="mt-1 font-medium text-gray-900">
+                {user.isEmailVerified ? "Verified" : "Not Verified"}
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Account Dates */}
+      {/* Account Activity */}
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Account Activity
-          </h2>
+        <h2 className="mb-6 text-lg font-semibold text-gray-900">
+          Account Activity
+        </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Important dates related to your account.
-          </p>
-        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {/* Created */}
-          <div className="flex items-center gap-4 rounded-xl border border-gray-100 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          {/* Created At */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
               <CalendarDays size={20} />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">
-                Account Created
-              </p>
-
+              <p className="text-sm text-gray-500">Account Created</p>
               <p className="mt-1 font-medium text-gray-900">
                 {formatDate(user.createdAt)}
               </p>
             </div>
           </div>
 
-          {/* Updated */}
-          <div className="flex items-center gap-4 rounded-xl border border-gray-100 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          {/* Updated At */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
               <CalendarDays size={20} />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">
-                Last Updated
-              </p>
-
+              <p className="text-sm text-gray-500">Last Updated</p>
               <p className="mt-1 font-medium text-gray-900">
                 {formatDate(user.updatedAt)}
               </p>

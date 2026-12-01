@@ -50,6 +50,32 @@ const loginUser = asyncHandler(async (req, res) => {
         );
 });
 
+const googleLogin = asyncHandler(async (req, res) => {
+    const { idToken } = req.body;
+
+    if (!idToken || typeof idToken !== "string") {
+        throw new ApiError(
+            HTTP_STATUS.BAD_REQUEST,
+            "Google ID token is required"
+        );
+    }
+
+    const { user, accessToken, refreshToken } =
+        await authService.googleLogin(idToken);
+
+    return res
+        .status(HTTP_STATUS.OK)
+        .cookie("accessToken", accessToken, accessTokenCookieOptions)
+        .cookie("refreshToken", refreshToken, refreshTokenCookieOptions)
+        .json(
+            new ApiResponse(
+                HTTP_STATUS.OK,
+                "Google login successful",
+                user
+            )
+        );
+});
+
 const logoutUser = asyncHandler(async (req, res) => {
     await authService.logoutUser(req.user._id)
 
@@ -79,6 +105,23 @@ const getCurrentUser = asyncHandler(async (req, res) => {
     )
 })
 
+const updateProfile = asyncHandler(async (req, res) => {
+    const user = await authService.updateProfile(
+        req.user._id,
+        req.body
+    );
+
+    return res
+        .status(HTTP_STATUS.OK)
+        .json(
+            new ApiResponse(
+                HTTP_STATUS.OK,
+                "Profile updated successfully",
+                user
+            )
+        );
+});
+
 const refreshAccessToken = asyncHandler(async (req, res) => {
 
     const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
@@ -105,5 +148,49 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 });
 
 
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email } = req.body;
 
-export { registerUser, loginUser, logoutUser, getCurrentUser, refreshAccessToken, };
+    if (!email || typeof email !== "string" || !email.trim()) {
+        throw new ApiError(
+            HTTP_STATUS.BAD_REQUEST,
+            "Email is required"
+        );
+    }
+
+    const result = await authService.forgotPassword(email);
+
+    return res
+        .status(HTTP_STATUS.OK)
+        .json(
+            new ApiResponse(
+                HTTP_STATUS.OK,
+                result.message
+            )
+        );
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+    const result = await authService.resetPassword(req.body);
+
+    return res
+        .status(HTTP_STATUS.OK)
+        .json(
+            new ApiResponse(
+                HTTP_STATUS.OK,
+                result.message
+            )
+        );
+});
+
+export {
+    registerUser,
+    loginUser,
+    googleLogin,
+    logoutUser,
+    getCurrentUser,
+    updateProfile,
+    refreshAccessToken,
+    forgotPassword,
+    resetPassword,
+};

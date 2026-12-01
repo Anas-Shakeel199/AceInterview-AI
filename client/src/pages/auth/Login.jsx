@@ -1,14 +1,17 @@
 import React, { useState } from "react";
 
-import { Rocket, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../../config/firebase.js";
 
+import { Rocket, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import AuthLayout from "../../layouts/AuthLayout";
 import useAuth from "../../hooks/useAuth";
 import { Link, useNavigate } from "react-router-dom";
 import loginImage from "../../assets/images/login.png";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
 
   // Password visibility
   const [showPassword, setShowPassword] = useState(false);
@@ -41,6 +44,44 @@ const Login = () => {
     }
   };
 
+  // google login
+  const handleGoogleLogin = async () => {
+    try {
+      setError("");
+      setLoading(true);
+
+      // Firebase Google Popup
+      const result = await signInWithPopup(auth, googleProvider);
+
+      // Firebase ID Token
+      const idToken = await result.user.getIdToken();
+
+      // Backend authentication through AuthProvider
+      await googleLogin(idToken);
+
+      // Redirect after successful login
+      navigate("/dashboard", {
+        replace: true,
+      });
+    } catch (error) {
+      console.error("Google Login Error:", error);
+
+      if (error.code === "auth/popup-closed-by-user") {
+        setError("Google sign-in was cancelled.");
+      } else if (error.code === "auth/popup-blocked") {
+        setError("Google sign-in popup was blocked by your browser.");
+      } else {
+        setError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Google login failed. Please try again.",
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Login
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -65,13 +106,10 @@ const Login = () => {
         password: formData.password,
       };
 
-      console.log("Login Request:", data);
-
       // IMPORTANT:
       // authService.login() ki jagah AuthContext ka login use karo
       const response = await login(data);
 
-      console.log("Login Response:", response);
 
       // Login successful → Dashboard
       navigate("/dashboard", {
@@ -95,10 +133,10 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <AuthLayout mode="login">
       {/* Background */}
       <div
-        className="min-h-screen"
+        className="min-h-screen bg-slate-50"
         style={{
           backgroundColor: "#f8fbff",
           backgroundImage: `
@@ -110,18 +148,7 @@ const Login = () => {
       >
         <div className="min-h-screen bg-linear-to-br from-white/70 via-white/35 to-blue-50/70">
           {/* Page Container */}
-          <div className="mx-auto flex min-h-screen w-full max-w-[1700px] flex-col px-6 py-6 sm:px-10 lg:px-14 xl:px-16">
-            {/* Logo */}
-            <header>
-              <Link to="/" className="group inline-flex items-center gap-2">
-                <Rocket className="h-10 w-10 text-[#1450EF] transition-transform duration-200 group-hover:-rotate-12" />
-
-                <span className="text-5xl font-semibold tracking-tight text-black">
-                  InterviewAI
-                </span>
-              </Link>
-            </header>
-
+          <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-6 py-6 sm:px-10 lg:px-14 xl:px-16">
             {/* Main */}
             <main className="flex flex-1 items-center py-8 lg:py-10">
               <div className="grid w-full items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
@@ -324,11 +351,12 @@ const Login = () => {
                       {/* Google */}
                       <button
                         type="button"
+                        onClick={handleGoogleLogin}
                         disabled={loading}
                         className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <span className="text-base font-bold">G</span>
-                        Continue with Google
+                        {loading ? "Signing In..." : "Continue with Google"}
                       </button>
 
                       {/* Register */}
@@ -368,7 +396,7 @@ const Login = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

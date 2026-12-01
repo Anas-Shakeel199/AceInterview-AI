@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import registerImage from "../../assets/images/register.png";
 import useAuth from "../../hooks/useAuth";
+import AuthLayout from "../../layouts/AuthLayout";
 
 import {
   Rocket,
@@ -119,12 +120,8 @@ const Register = () => {
         password: formData.password,
       };
 
-      console.log("Register Request:", data);
-
       // AuthProvider ka register function
       const response = await register(data);
-
-      console.log("Register Response:", response);
 
       // Registration + authentication successful
       navigate("/dashboard", { replace: true });
@@ -144,12 +141,12 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <AuthLayout mode="register">
       {/* =====================================================
           BACKGROUND
       ====================================================== */}
       <div
-        className="min-h-screen"
+        className="min-h-screen bg-slate-50"
         style={{
           backgroundColor: "#f8fbff",
           backgroundImage: `
@@ -163,20 +160,7 @@ const Register = () => {
           {/* =================================================
               PAGE CONTAINER
           ================================================== */}
-          <div className="mx-auto flex min-h-screen w-full max-w-[1700px] flex-col px-6 py-6 sm:px-10 lg:px-14 xl:px-16">
-            {/* =================================================
-                LOGO
-            ================================================== */}
-            <header>
-              <Link to="/" className="group inline-flex items-center gap-2">
-                <Rocket className="h-10 w-10 text-[#1450EF] transition-transform duration-200 group-hover:-rotate-12" />
-
-                <span className="text-5xl font-semibold tracking-tight text-black">
-                  InterviewAI
-                </span>
-              </Link>
-            </header>
-
+          <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-6 py-6 sm:px-10 lg:px-14 xl:px-16">
             {/* =================================================
                 MAIN
             ================================================== */}
@@ -524,7 +508,7 @@ const Register = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 };
 

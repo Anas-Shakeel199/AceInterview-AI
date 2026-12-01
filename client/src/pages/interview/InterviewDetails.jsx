@@ -23,7 +23,6 @@ function InterviewDetails() {
 
         const response = await interviewService.getInterviewById(id);
 
-        console.log("Interview Details:", response);
 
         const interviewData = response?.data;
 
@@ -82,7 +81,6 @@ const handleStartInterview = async () => {
     // Start API — sirf yahan call hogi
     const response = await interviewService.startInterview(id);
 
-    console.log("Interview Started:", response);
 
     // Start hone ke baad interview screen par
     navigate(`/interviews/${id}/start`);

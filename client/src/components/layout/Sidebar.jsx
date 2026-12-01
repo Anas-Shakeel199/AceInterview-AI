@@ -15,13 +15,13 @@ import { cn } from "@/utils/cn";
 const navigation = [
   {
     label: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     icon: LayoutDashboard,
   },
   {
     label: "Create Interview",
     path: "/interviews/create",
-    icon: PlusCircle,
+    icon: PlusCircle, 
   },
   {
     label: "Interview History",

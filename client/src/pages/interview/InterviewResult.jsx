@@ -20,7 +20,6 @@ function InterviewResult() {
 
         const response = await interviewService.getInterviewById(id);
 
-        console.log("Interview Result:", response);
 
         const interviewData = response?.data;
 

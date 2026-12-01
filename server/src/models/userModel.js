@@ -23,9 +23,24 @@ const userSchema = new mongoose.Schema(
 
         password: {
             type: String,
-            required: [true, "Password is required"],
             minlength: 8,
             select: false,
+            required: function () {
+                return this.authProvider === "local";
+            },
+        },
+
+        googleId: {
+            type: String,
+            default: null,
+            sparse: true,
+        },
+
+        authProvider: {
+            type: String,
+            enum: ["local", "google"],
+            default: "local",
+            required: true,
         },
 
         profileImage: {
@@ -45,6 +60,18 @@ const userSchema = new mongoose.Schema(
             select: false,
         },
 
+        passwordResetToken: {
+            type: String,
+            default: "",
+            select: false,
+        },
+
+        passwordResetTokenExpires: {
+            type: Date,
+            default: null,
+            select: false,
+        },
+
         isEmailVerified: {
             type: Boolean,
             default: false,
@@ -52,7 +79,7 @@ const userSchema = new mongoose.Schema(
 
         lastLogin: {
             type: Date,
-            default: null
+            default: null,
         },
     },
     {
@@ -60,17 +87,20 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-userSchema.pre("save", async function ()  {
-    if (!this.isModified("password")) {
-        return 
+userSchema.pre("save", async function () {
+    if (!this.isModified("password") || !this.password) {
+        return;
     }
 
-    this.password = await bcrypt.hash(this.password, 12)
-    
+    this.password = await bcrypt.hash(this.password, 12);
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {
-    return await bcrypt.compare(password, this.password);
+    if (!this.password) {
+        return false;
+    }
+
+    return bcrypt.compare(password, this.password);
 };
 
 userSchema.methods.generateAccessToken = function () {
@@ -78,7 +108,7 @@ userSchema.methods.generateAccessToken = function () {
         {
             id: this._id,
             email: this.email,
-            role: this.role
+            role: this.role,
         },
         env.JWT_ACCESS_SECRET,
         {
@@ -90,7 +120,7 @@ userSchema.methods.generateAccessToken = function () {
 userSchema.methods.generateRefreshToken = function () {
     return jwt.sign(
         {
-            id: this._id
+            id: this._id,
         },
         env.JWT_REFRESH_SECRET,
         {
@@ -99,7 +129,6 @@ userSchema.methods.generateRefreshToken = function () {
     );
 };
 
-
-
 const User = mongoose.model("User", userSchema);
+
 export default User;

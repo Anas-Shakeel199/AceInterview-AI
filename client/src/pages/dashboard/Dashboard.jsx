@@ -39,11 +39,7 @@ const Dashboard = () => {
       const response =
         await interviewService.getAllInterviews();
 
-      console.log(
-        "Dashboard Interviews:",
-        response
-      );
-
+      
       setInterviews(response?.data || []);
     } catch (error) {
       console.error(

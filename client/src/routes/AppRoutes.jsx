@@ -1,7 +1,10 @@
 import { Routes, Route } from "react-router-dom";
+import Home from "../pages/Home.jsx";
 
 import Login from "../pages/auth/Login.jsx";
 import Register from "../pages/auth/Register.jsx";
+import ResetPassword from "../pages/auth/ResetPassword.jsx";
+import ForgotPassword from "../pages/auth/ForgotPassword.jsx";
 
 import Dashboard from "../pages/dashboard/Dashboard.jsx";
 
@@ -26,10 +29,14 @@ const AppRoutes = () => {
       {/* =========================
           Public Routes
       ========================== */}
+      <Route path="/" element={<Home />} />
       <Route element={<PublicRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
       </Route>
+      
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
 
       {/* =========================
           Protected Application
@@ -37,7 +44,7 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           {/* Dashboard */}
-          <Route path="/" element={<Dashboard />} />
+
           <Route path="/dashboard" element={<Dashboard />} />
 
           {/* =========================
@@ -45,52 +52,31 @@ const AppRoutes = () => {
           ========================== */}
 
           {/* Create */}
-          <Route
-            path="/interviews/create"
-            element={<CreateInterview />}
-          />
+          <Route path="/interviews/create" element={<CreateInterview />} />
 
           {/* History */}
-          <Route
-            path="/interviews/history"
-            element={<InterviewHistory />}
-          />
+          <Route path="/interviews/history" element={<InterviewHistory />} />
 
           {/* Details */}
-          <Route
-            path="/interviews/:id"
-            element={<InterviewDetails />}
-          />
+          <Route path="/interviews/:id" element={<InterviewDetails />} />
 
           {/* Start Interview */}
-          <Route
-            path="/interviews/:id/start"
-            element={<StartInterview />}
-          />
+          <Route path="/interviews/:id/start" element={<StartInterview />} />
 
           {/* Interview Result */}
-          <Route
-            path="/interviews/:id/result"
-            element={<InterviewResult />}
-          />
+          <Route path="/interviews/:id/result" element={<InterviewResult />} />
 
           {/* =========================
               Profile
           ========================== */}
-          <Route
-            path="/profile"
-            element={<Profile />}
-          />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>
 
       {/* =========================
           404
       ========================== */}
-      <Route
-        path="*"
-        element={<NotFound />}
-      />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };

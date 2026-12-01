@@ -32,6 +32,16 @@ const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  // google login
+  const googleLogin = async (idToken) => {
+    const response = await authService.googleLogin(idToken);
+
+    setUser(response.data);
+    setIsAuthenticated(true);
+
+    return response.data;
+};
+
   // Register
   const register = async (userData) => {
     const response = await authService.register(userData);
@@ -41,6 +51,14 @@ const AuthProvider = ({ children }) => {
 
     return response.data;
   };
+
+  const updateProfile = async (data) => {
+    const response = await authService.updateProfile(data);
+
+    setUser(response.data);
+
+    return response.data;
+};
 
   // Logout
   const logout = async () => {
@@ -56,18 +74,18 @@ const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const value = {
+ const value = {
     user,
     loading,
     isAuthenticated,
-
     login,
     register,
+    googleLogin,
+    updateProfile,
     logout,
     checkAuth,
-
     setUser,
-  };
+};
 
   if (loading) {
     return (

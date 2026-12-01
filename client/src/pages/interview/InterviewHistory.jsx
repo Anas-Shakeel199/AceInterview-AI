@@ -43,7 +43,6 @@ const InterviewHistory = () => {
 
       const response = await interviewService.getAllInterviews();
 
-      console.log("Interview History Response:", response);
 
       setInterviews(response?.data || []);
     } catch (error) {

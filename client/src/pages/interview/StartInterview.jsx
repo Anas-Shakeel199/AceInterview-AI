@@ -39,7 +39,6 @@ function StartInterview() {
         // InterviewDetails already interview start kar chuka hai.
         const response = await interviewService.getInterviewById(id);
 
-        console.log("Interview Loaded:", response);
 
         const interviewData = response?.data;
 
@@ -153,7 +152,6 @@ function StartInterview() {
         answers,
       );
 
-      console.log("Interview Submitted:", submitResponse);
 
       // -------------------------------------------------
       // Step 2: Evaluate Interview
@@ -161,7 +159,6 @@ function StartInterview() {
 
       const evaluationResponse = await interviewService.evaluateInterview(id);
 
-      console.log("Interview Evaluated:", evaluationResponse);
 
       // -------------------------------------------------
       // Step 3: Result Page
