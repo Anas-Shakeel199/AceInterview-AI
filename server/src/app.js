@@ -8,6 +8,7 @@ import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import interviewRoutes from "./routes/interviewRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import env from "./config/env.js";
 
 
 const app = express()
@@ -16,10 +17,13 @@ const app = express()
 
 app.use(helmet())
 app.use(
-    cors({
-        origin: "http://localhost:5173",
-        credentials: true
-    })
+  cors({
+    origin: [
+      "http://localhost:5173",
+      env.CLIENT_URL,
+    ].filter(Boolean),
+    credentials: true,
+  })
 );
 
 app.use(morgan("dev"))
