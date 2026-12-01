@@ -6,32 +6,36 @@ import {
     evaluateInterview as evaluateInterviewWithAI,
 } from "./aiService.js";
 
+
 const createInterview = async (interviewData, userId) => {
-
     const interview = await Interview.create({
-
         title: interviewData.title,
-
         jobRole: interviewData.jobRole,
-
-        company: interviewData.company,
+        company: interviewData.company || "",
 
         experienceLevel: interviewData.experienceLevel,
-
         interviewType: interviewData.interviewType,
 
-        difficulty: interviewData.difficulty,
+        technicalFocus:
+            interviewData.interviewType === "Technical"
+                ? interviewData.technicalFocus
+                : null,
 
-        techStack: interviewData.techStack,
+        difficulty: interviewData.difficulty || "Medium",
 
-        totalQuestions: interviewData.totalQuestions,
+        techStack:
+            interviewData.interviewType === "Technical"
+                ? interviewData.techStack || []
+                : [],
+
+        totalQuestions: interviewData.totalQuestions || 10,
 
         createdBy: userId,
     });
 
     return interview;
+};
 
-}
 
 const getAllInterviews = async (userId) => {
 
@@ -61,12 +65,12 @@ const getInterviewById = async (interviewId, userId) => {
     return interview;
 }
 
-const updateInterview = async (interviewId, userId, updateData) => {
 
+const updateInterview = async (interviewId, userId, updateData) => {
     const interview = await Interview.findOne({
         _id: interviewId,
         createdBy: userId,
-    })
+    });
 
     if (!interview) {
         throw new ApiError(
@@ -77,18 +81,29 @@ const updateInterview = async (interviewId, userId, updateData) => {
 
     interview.title = updateData.title;
     interview.jobRole = updateData.jobRole;
-    interview.company = updateData.company;
+    interview.company = updateData.company || "";
+
     interview.experienceLevel = updateData.experienceLevel;
     interview.interviewType = updateData.interviewType;
-    interview.difficulty = updateData.difficulty;
-    interview.techStack = updateData.techStack;
-    interview.totalQuestions = updateData.totalQuestions;
+
+    interview.technicalFocus =
+        updateData.interviewType === "Technical"
+            ? updateData.technicalFocus
+            : null;
+
+    interview.difficulty = updateData.difficulty || "Medium";
+
+    interview.techStack =
+        updateData.interviewType === "Technical"
+            ? updateData.techStack || []
+            : [];
+
+    interview.totalQuestions = updateData.totalQuestions || 10;
 
     await interview.save();
 
     return interview;
-
-}
+};
 
 const deleteInterview = async (interviewId, userId) => {
 

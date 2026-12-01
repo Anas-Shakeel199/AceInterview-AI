@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const questionSchema = new mongoose.Schema(
@@ -27,7 +28,7 @@ const questionSchema = new mongoose.Schema(
   },
   {
     _id: false,
-  },
+  }
 );
 
 const interviewSchema = new mongoose.Schema(
@@ -44,6 +45,7 @@ const interviewSchema = new mongoose.Schema(
       type: String,
       required: [true, "Job role is required"],
       trim: true,
+      minlength: 2,
     },
 
     company: {
@@ -54,14 +56,26 @@ const interviewSchema = new mongoose.Schema(
 
     experienceLevel: {
       type: String,
-      required: [true, "Experience level is required"],
-      enum: ["Fresher", "Junior", "Mid", "Senior"],
+      required: true,
+      enum: ["Fresher", "Junior", "Mid-Level", "Senior"],
     },
 
     interviewType: {
       type: String,
-      required: [true, "Interview type is required"],
-      enum: ["Frontend", "Backend", "Full Stack", "HR", "DSA", "System Design"],
+      required: true,
+      enum: ["Technical", "HR", "DSA", "System Design"],
+    },
+
+    technicalFocus: {
+      type: String,
+      enum: [
+        "Frontend",
+        "Backend",
+        "Full Stack",
+        "Mobile Development",
+        null,
+      ],
+      default: null,
     },
 
     difficulty: {
@@ -69,12 +83,11 @@ const interviewSchema = new mongoose.Schema(
       enum: ["Easy", "Medium", "Hard"],
       default: "Medium",
     },
-    techStack: [
-      {
-        type: String,
-        trim: true,
-      },
-    ],
+
+    techStack: {
+      type: [String],
+      default: [],
+    },
 
     totalQuestions: {
       type: Number,
@@ -96,7 +109,6 @@ const interviewSchema = new mongoose.Schema(
 
     startedAt: {
       type: Date,
-
       default: null,
     },
 
@@ -125,7 +137,7 @@ const interviewSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 const Interview = mongoose.model("Interview", interviewSchema);

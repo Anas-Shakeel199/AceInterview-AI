@@ -1,108 +1,105 @@
+
 import { z } from "zod";
 
-const createInterviewSchema = z.object({
+const experienceLevels = [
+  "Fresher",
+  "Junior",
+  "Mid-Level",
+  "Senior",
+];
+
+const interviewTypes = [
+  "Technical",
+  "HR",
+  "DSA",
+  "System Design",
+];
+
+const technicalFocuses = [
+  "Frontend",
+  "Backend",
+  "Full Stack",
+  "Mobile Development",
+];
+
+const createInterviewSchema = z
+  .object({
     title: z
-        .string()
-        .trim()
-        .min(3, "Title must be at least 3 characters")
-        .max(120, "Title cannot exceed 120 characters"),
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters")
+      .max(120, "Title cannot exceed 120 characters"),
 
     jobRole: z
-        .string()
-        .trim()
-        .min(2, "Job role is required"),
+      .string()
+      .trim()
+      .min(2, "Job role must be at least 2 characters"),
 
-    company: z
-        .string()
-        .trim()
-        .optional(),
+    company: z.string().trim().optional(),
 
-    experienceLevel: z.enum([
-        "Fresher",
-        "Junior",
-        "Mid",
-        "Senior",
-    ]),
+    experienceLevel: z.enum(experienceLevels),
 
-    // IMPORTANT: frontend ke values
-    interviewType: z.enum([
-        "Frontend",
-        "Backend",
-        "Full Stack",
-        "HR",
-        "DSA",
-        "System Design",
-    ]),
+    interviewType: z.enum(interviewTypes),
 
-    // IMPORTANT: frontend ke values
-    difficulty: z.enum([
-        "Easy",
-        "Medium",
-        "Hard",
-    ]),
+    technicalFocus: z
+      .enum(technicalFocuses)
+      .nullable()
+      .optional(),
+
+    difficulty: z
+      .enum(["Easy", "Medium", "Hard"])
+      .default("Medium"),
 
     techStack: z
-        .array(z.string().trim())
-        .min(1, "At least one technology is required"),
+      .array(z.string().trim().min(1))
+      .default([]),
 
     totalQuestions: z
-        .number()
-        .min(5)
-        .max(30)
-        .optional(),
-});
+      .number()
+      .int()
+      .min(5)
+      .max(30)
+      .default(10),
+  })
+  .superRefine((data, ctx) => {
+    if (data.interviewType === "Technical") {
+      if (!data.technicalFocus) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["technicalFocus"],
+          message: "Technical focus is required",
+        });
+      }
 
-const updateInterviewSchema = z.object({
-    title: z
-        .string()
-        .trim()
-        .min(3)
-        .max(120),
+      if (data.techStack.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["techStack"],
+          message: "At least one technology is required",
+        });
+      }
+    } else {
+      if (data.technicalFocus) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["technicalFocus"],
+          message: "Technical focus is only allowed for Technical interviews",
+        });
+      }
 
-    jobRole: z
-        .string()
-        .trim()
-        .min(2),
+      if (data.techStack.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["techStack"],
+          message: "Tech stack is only allowed for Technical interviews",
+        });
+      }
+    }
+  });
 
-    company: z
-        .string()
-        .trim()
-        .optional(),
-
-    experienceLevel: z.enum([
-        "Fresher",
-        "Junior",
-        "Mid",
-        "Senior",
-    ]),
-
-    interviewType: z.enum([
-        "Frontend",
-        "Backend",
-        "Full Stack",
-        "HR",
-        "DSA",
-        "System Design",
-    ]),
-
-    difficulty: z.enum([
-        "Easy",
-        "Medium",
-        "Hard",
-    ]),
-
-    techStack: z
-        .array(z.string().trim())
-        .min(1),
-
-    totalQuestions: z
-        .number()
-        .min(5)
-        .max(30)
-        .optional(),
-});
+const updateInterviewSchema = createInterviewSchema;
 
 export {
-    createInterviewSchema,
-    updateInterviewSchema,
+  createInterviewSchema,
+  updateInterviewSchema,
 };
