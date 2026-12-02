@@ -1,22 +1,42 @@
-import mongoose from "mongoose"
-import env from "./env.js"
+import mongoose from "mongoose";
+import env from "./env.js";
 
+let cached = global.mongoose;
+
+if (!cached) {
+  cached = global.mongoose = {
+    conn: null,
+    promise: null,
+  };
+}
 
 const connectDB = async () => {
-    try {
-        const connection = await mongoose.connect(env.MONGODB_URI)
+  if (cached.conn) {
+    return cached.conn;
+  }
 
-        console.log("✅ MongoDB Connected Successfully");
-        console.log(`📦 Database Host: ${connection.connection.host}`);
-        
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(env.MONGODB_URI, {
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((mongooseInstance) => {
+        console.log("MongoDB Connected Successfully");
+        console.log(
+          `Database Host: ${mongooseInstance.connection.host}`
+        );
 
-    } catch (error) {
+        return mongooseInstance;
+      })
+      .catch((error) => {
+        cached.promise = null;
+        throw error;
+      });
+  }
 
-    console.error("❌ MongoDB Connection Failed");
-    console.error(error.message);
-    process.exit(1)
+  cached.conn = await cached.promise;
 
-    }
-}
+  return cached.conn;
+};
 
 export default connectDB;
