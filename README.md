@@ -11,6 +11,20 @@ The platform evaluates interview performance and generates a comprehensive final
 - **Frontend:** https://ace-interview-ai-client.vercel.app/
 - **Backend API:** https://ace-interview-ai-server.vercel.app/
 
+## Screenshots
+
+### Landing Page
+![Landing Page](client/public/screenshots/landing%20page.png)
+
+### Dashboard
+![Dashboard](client/public/screenshots/Dashboard.png)
+
+### Interview Screen
+![Interview Screen](client/public/screenshots/Interview%20screen.png)
+
+### Final AI Interview Report
+![Final AI Interview Report](client/public/screenshots/Final%20AI%20interview%20report.png)
+
 ## ✨ Features
 
 ### Authentication & User Management
